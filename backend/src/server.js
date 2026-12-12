@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT || 5000);
 
 const app = createApp();
 
-// Bind HTTP port immediately so Render health checks succeed cleanly
+// Bind HTTP port immediately for local development server health checks
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ShareShelf backend listening on port ${PORT}`);
 });

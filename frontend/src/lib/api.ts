@@ -51,10 +51,10 @@ export function extractErrorMessage(err: unknown, fallback = 'Something went wro
         : null;
 
   if (axiosErr?.response?.status === 404 && !API_BASE) {
-    return 'Backend API is not connected yet. Deploy backend/ to Render and set VITE_API_URL in Vercel.';
+    return 'Backend API endpoint was not found. Ensure Netlify Functions and /api/* redirects in netlify.toml are deployed.';
   }
   if ((err as { code?: string })?.code === 'ECONNABORTED') {
-    return 'Server is taking too long to respond. Please ensure the Render backend is deployed and running, then try again.';
+    return 'Server is taking too long to respond. Please ensure the Netlify Function and MongoDB Atlas connection are configured, then try again.';
   }
 
   if (msgField) return msgField;
@@ -70,7 +70,7 @@ apiClient.interceptors.response.use(
     const ct = String(res.headers?.['content-type'] || '');
     if (ct.includes('text/html') || (typeof res.data === 'string' && res.data.trimStart().startsWith('<!'))) {
       return Promise.reject(
-        new Error('Backend API is not connected yet. Deploy backend/ to Render and set VITE_API_URL in Vercel.')
+        new Error('Backend API returned HTML instead of JSON. Ensure Netlify Functions and /api/* redirects are deployed.')
       );
     }
     return res;

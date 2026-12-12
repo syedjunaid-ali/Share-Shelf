@@ -2,7 +2,7 @@ import express from 'express';
 import { Item } from '../models/Item.js';
 import { BorrowRequest } from '../models/BorrowRequest.js';
 import { optionalAuth, protect, requireLenderCapability } from '../middleware/auth.js';
-import { uploadImageMiddleware } from '../middleware/upload.js';
+import { fileToDataUrl, uploadImageMiddleware } from '../middleware/upload.js';
 
 const router = express.Router();
 
@@ -193,7 +193,7 @@ router.post('/uploads', protect, uploadImageMiddleware.single('image'), (req, re
   if (!req.file) {
     return res.status(400).json({ error: 'Please select an image file to upload.' });
   }
-  res.status(201).json({ url: `/uploads/${req.file.filename}` });
+  res.status(201).json({ url: fileToDataUrl(req.file) });
 });
 
 // POST /api/items (Lender adds item - supports JSON or multipart/form-data with image)
@@ -221,7 +221,7 @@ router.post('/items', protect, requireLenderCapability, uploadImageMiddleware.si
       return res.status(400).json({ error: 'Description is required.' });
     }
 
-    const finalImageUrl = req.file ? `/uploads/${req.file.filename}` : String(imageUrl || '').trim();
+    const finalImageUrl = req.file ? fileToDataUrl(req.file) : String(imageUrl || '').trim();
     const finalLocation = String(location || req.user.location).trim();
     const loanDays = Math.min(60, Math.max(1, Number(maxLoanDays) || 14));
 
@@ -279,7 +279,7 @@ router.put('/items/:id', protect, uploadImageMiddleware.single('image'), async (
     if (maxLoanDays !== undefined) item.maxLoanDays = Math.min(60, Math.max(1, Number(maxLoanDays) || 14));
 
     if (req.file) {
-      item.imageUrl = `/uploads/${req.file.filename}`;
+      item.imageUrl = fileToDataUrl(req.file);
     } else if (imageUrl !== undefined) {
       item.imageUrl = String(imageUrl).trim();
     }
