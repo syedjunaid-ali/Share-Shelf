@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
 import requestRoutes from './routes/requestRoutes.js';
@@ -48,7 +49,12 @@ export function createApp() {
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'shareshelf-api', timestamp: new Date().toISOString() });
+    res.json({
+      ok: true,
+      service: 'shareshelf-api',
+      dbConnected: mongoose.connection.readyState === 1,
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authRoutes);

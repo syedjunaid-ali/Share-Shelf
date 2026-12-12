@@ -25,6 +25,7 @@ export function resolveImageUrl(url?: string): string {
 
 export const apiClient = axios.create({
   baseURL: API_BASE ? `${API_BASE}/api` : '/api',
+  timeout: 20000,
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -51,6 +52,9 @@ export function extractErrorMessage(err: unknown, fallback = 'Something went wro
 
   if (axiosErr?.response?.status === 404 && !API_BASE) {
     return 'Backend API is not connected yet. Deploy backend/ to Render and set VITE_API_URL in Vercel.';
+  }
+  if ((err as { code?: string })?.code === 'ECONNABORTED') {
+    return 'Server is taking too long to respond. Please ensure the Render backend is deployed and running, then try again.';
   }
 
   if (msgField) return msgField;
